@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Little Escapes — Your Relaxing Places</title>
+  <style>
+    :root {
+      --bg-color: #F7F5F0;
+      --card-bg: #FFFFFF;
+      --primary: #5A7664;
+      --primary-hover: #485F50;
+      --text-main: #2C3531;
+      --text-muted: #6B7C73;
+      --border-color: #E2DDD5;
+      --soft-bg: #FAF8F5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--bg-color); color: var(--text-main); line-height: 1.6; padding: 20px; }
+    .page { display: none; max-width: 820px; margin: 0 auto; padding: 20px; }
+    .page.active { display: block; }
+    .hidden { display: none; }
+    .container { background: var(--card-bg); border-radius: 16px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-top: 20px; }
+    .center-box { text-align: center; }
+    h1, h2, h3 { color: var(--primary); margin-bottom: 15px; }
+    p { color: var(--text-muted); margin-bottom: 20px; }
+    .badge { background: #E8EDE9; color: var(--primary); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; display: inline-block; margin-bottom: 15px; }
+    .btn-primary { background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary, .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-outline:hover, .btn-secondary:hover { background: var(--primary); color: white; }
+    .btn-link { background: none; border: none; color: var(--primary); text-decoration: underline; cursor: pointer; margin-top: 15px; display: inline-block; }
+    input { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 15px; font-size: 1rem; }
+    .mood-grid, .genre-grid, .au-grid { display: grid; gap: 15px; margin-top: 20px; }
+    .mood-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .genre-grid { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .au-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .mood-btn, .genre-card { background: var(--soft-bg); border: 1px solid var(--border-color); padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: all 0.2s; }
+    .mood-btn:hover, .genre-card:hover { border-color: var(--primary); background: #F0F4F1; }
+    .navbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: white; padding: 15px 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); flex-wrap: wrap; gap: 10px; }
+    .brand { font-weight: bold; color: var(--primary); font-size: 1.2rem; }
+    .dashboard-panel { background: var(--soft-bg); border: 1px solid var(--border-color); padding: 20px; border-radius: 12px; margin-bottom: 22px; }
+    .au-header { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 25px; flex-wrap: wrap; }
+    .detail-cover { width: 140px; height: 185px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color); }
+    .chapter-item { background: var(--soft-bg); border: 1px solid var(--border-color); padding: 15px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s; }
+    .chapter-item:hover { background: #F0F4F1; }
+    .btn-fav { background: #fff; border: 1px solid var(--primary); color: var(--primary); padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 15px; display: inline-block; transition: all 0.2s; }
+    .btn-fav.saved { background: var(--primary); color: white; }
+  </style>
+</head>
+<body>
+
+  <!-- 1. LANDING -->
+  <section id="view-landing" class="page active">
+    <div class="container center-box">
+      <span class="badge">Little Escapes</span>
+      <h1>Little Escapes</h1>
+      <p>Temukan cerita AU pilihan yang pas dengan suasana hatimu.</p>
+      <button id="btn-start" class="btn-primary">Mulai Rehat</button>
+    </div>
+  </section>
+
+  <!-- 2. VERIFIKASI -->
+  <section id="view-verify" class="page hidden">
+    <div class="container center-box">
+      <h2>Kenalan Dulu, Yuk</h2>
+      <p>Cukup isi sekali saja untuk melanjutkan.</p>
+      <form id="form-verify">
+        <input type="text" id="input-name" placeholder="Nama Panggilanmu" required>
+        <input type="email" id="input-email" placeholder="Email Aktif" required>
+        <button type="submit" class="btn-primary">Simpan & Lanjutkan</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. MOOD -->
+  <section id="view-mood" class="page hidden">
+    <div class="container center-box">
+      <h2>Halo, <span id="user-greeting">Guys</span>!</h2>
+      <p>How's your day, Guys?</p>
+      <div class="mood-grid">
+        <button class="mood-btn" data-mood="capek">Capek</button>
+        <button class="mood-btn" data-mood="sedih">Sedih</button>
+        <button class="mood-btn" data-mood="bahagia">Bahagia</button>
+        <button class="mood-btn" data-mood="stres">Stres banget</button>
+        <button class="mood-btn" data-mood="gabut">Gabut</button>
+        <button class="mood-btn" data-mood="overthinking">Overthinking</button>
+        <button class="mood-btn" data-mood="bad mood">Bad Mood</button>
+        <button class="mood-btn" data-mood="nothing special">Nothing Special</button>
+      </div>
+      <button id="btn-skip-mood" class="btn-link">Skip, pilih genre sendiri &rarr;</button>
+    </div>
+  </section>
+
+  <!-- 4. REKOMENDASI MOOD -->
+  <section id="view-mood-rec" class="page hidden">
+    <div class="container">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+        <h2>Rekomendasi Pilihan Kurator</h2>
+        <button id="btn-to-dashboard" class="btn-secondary">Ke Beranda &rarr;</button>
+      </div>
+      <div id="mood-rec-list" class="au-grid"></div>
+    </div>
+  </section>
+
+  <!-- 5. DASHBOARD UTAMA -->
+  <section id="view-dashboard" class="page hidden">
+    <header class="navbar">
+      <div class="brand">Little Escapes</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button id="btn-open-playlist" class="btn-outline" style="font-size: 0.8rem; padding: 6px 12px;">❤️ Playlist Favoritku</button>
+        <button id="btn-change-mood" class="btn-outline" style="font-size: 0.8rem; padding: 6px 12px;">Ganti Mood</button>
+        <button id="btn-refresh-data" class="btn-outline" style="font-size: 0.8rem; padding: 6px 12px;">🔄 Muat Ulang</button>
+      </div>
+    </header>
+
+    <main class="container" style="margin-top: 0;">
+      <!-- NOMINASI BULANAN -->
+      <div class="dashboard-panel">
+        <span class="badge" style="margin-bottom: 8px;">Pilihan Kurator</span>
+        <h3 style="margin-bottom: 8px;">Nominasi Bulanan</h3>
+        <div id="monthly-nomination-box" style="font-size: 0.9rem; color: var(--text-muted);">
+          Memuat nominasi bulan ini...
+        </div>
+      </div>
+
+      <!-- PILIH GENRE CERITA -->
+      <section style="margin-bottom: 10px;">
+        <h2>Pilih Genre Cerita</h2>
+        <div id="genre-list" class="genre-grid">
+          <button class="genre-card" data-genre="Romance">Romance</button>
+          <button class="genre-card" data-genre="Romance Comedy">Romance Comedy</button>
+          <button class="genre-card" data-genre="Angst">Angst</button>
+          <button class="genre-card" data-genre="AU Sekolah / Kampus">AU Sekolah / Kampus</button>
+          <button class="genre-card" data-genre="Horror">Horror</button>
+          <button class="genre-card" data-genre="Misteri">Misteri</button>
+          <button class="genre-card" data-genre="Slice of Life">Slice of Life</button>
+          <button class="genre-card" data-genre="Remaja">Remaja</button>
+          <button class="genre-card" data-genre="Komedi">Komedi</button>
+          <button class="genre-card" data-genre="Komedi Horror">Komedi Horror</button>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <!-- 6. GENRE DETAIL -->
+  <section id="view-genre-detail" class="page hidden">
+    <div class="container">
+      <button class="btn-back btn-outline" data-target="view-dashboard" style="margin-bottom: 15px;">&larr; Kembali</button>
+      <h2 id="genre-title">Genre: -</h2>
+      <div id="genre-au-list" class="au-grid"></div>
+    </div>
+  </section>
+
+  <!-- 7. PLAYLIST FAVORIT -->
+  <section id="view-playlist" class="page hidden">
+    <div class="container">
+      <button class="btn-back btn-outline" data-target="view-dashboard" style="margin-bottom: 15px;">&larr; Kembali ke Beranda</button>
+      <h2>❤️ Playlist Bacaan Favoritku</h2>
+      <p>Daftar cerita AU yang kamu simpan untuk dibaca kembali nanti.</p>
+      <div id="playlist-container" class="au-grid"></div>
+    </div>
+  </section>
+
+  <!-- 8. DETAIL AU & BAB TIKTOK -->
+  <section id="view-au-detail" class="page hidden">
+    <div class="container">
+      <button id="btn-back-from-au" class="btn-outline" style="margin-bottom: 15px;">&larr; Kembali</button>
+      <div class="au-header">
+        <img id="detail-cover" src="" alt="Cover" class="detail-cover">
+        <div style="flex: 1; min-width: 200px;">
+          <span id="detail-genre" class="badge">Genre</span>
+          <span id="detail-readers-badge" class="badge" style="background: var(--soft-bg); border: 1px solid var(--border-color); margin-left: 4px;">👁 0 Pembaca</span>
+          <h2 id="detail-title">Judul</h2>
+          <p id="detail-author" style="margin-bottom: 5px;">Oleh: -</p>
+          <p id="detail-desc" style="font-size: 0.9rem;">Sinopsis...</p>
+          <button id="btn-toggle-fav" class="btn-fav">❤️ Tambahkan ke Playlist Favorit</button>
+        </div>
+      </div>
+      <h3>Daftar Bab (Buka di TikTok)</h3>
+      <div id="chapter-list"></div>
+    </div>
+  </section>
+
+  <script>
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSxirxPBrEy5fOMW03P6lz6hMpL8rlCAjJmNG97wUwg7HWxwa1csWe1YlDtupsmz-MSJQ_8W_bhTLaz/pub?output=csv";
+
+    let storiesData = [];
+    let currentActiveStoryId = null;
+
+    function getLocalReadCounts() {
+      try {
+        return JSON.parse(localStorage.getItem('little_escapes_reads') || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function getMyFavorites() {
+      try {
+        return JSON.parse(localStorage.getItem('little_escapes_favorites') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function toggleFavorite(storyId) {
+      let favs = getMyFavorites();
+      const index = favs.indexOf(storyId);
+      const btn = document.getElementById('btn-toggle-fav');
+
+      if (index > -1) {
+        favs.splice(index, 1);
+        btn.classList.remove('saved');
+        btn.innerText = "❤️ Tambahkan ke Playlist Favorit";
+      } else {
+        favs.push(storyId);
+        btn.classList.add('saved');
+        btn.innerText = "❤️ Tersimpan di Playlist Favorit";
+      }
+      localStorage.setItem('little_escapes_favorites', JSON.stringify(favs));
+    }
+
+    function incrementStoryRead(storyId) {
+      const reads = getLocalReadCounts();
+      reads[storyId] = (reads[storyId] || 0) + 1;
+      localStorage.setItem('little_escapes_reads', JSON.stringify(reads));
+
+      const story = storiesData.find(s => s.id === storyId);
+      if (story) {
+        story.readers = story.baseReaders + reads[storyId];
+      }
+      renderDashboardStats();
+    }
+
+    async function fetchStoriesFromSheet() {
+      if (SHEET_CSV_URL.includes("GANTI_DENGAN")) {
+        console.warn("Link Google Sheets belum diatur!");
+        return;
+      }
+      try {
+        const urlWithCacheBuster = `${SHEET_CSV_URL}&t=${Date.now()}`;
+        const response = await fetch(urlWithCacheBuster);
+        const dataText = await response.text();
+        parseCSV(dataText);
+        renderDashboardStats();
+      } catch (e) {
+        console.error("Gagal mengambil data dari Google Sheets:", e);
+      }
+    }
+
+    function parseCSV(text) {
+      const lines = text.split("\n").filter(l => l.trim() !== "");
+      if (lines.length <= 1) return;
+
+      const headers = lines[0].split(",").map(h => h.trim().replace(/^"(.*)"$/, '$1').toLowerCase());
+      const localReads = getLocalReadCounts();
+      storiesData = [];
+
+      for (let i = 1; i < lines.length; i++) {
+        const currentLine = [];
+        let insideQuote = false;
+        let entry = "";
+
+        for (let char of lines[i]) {
+          if (char === '"') { insideQuote = !insideQuote; }
+          else if (char === ',' && !insideQuote) { currentLine.push(entry.trim()); entry = ""; }
+          else { entry += char; }
+        }
+        currentLine.push(entry.trim());
+
+        const obj = {};
+        headers.forEach((h, index) => {
+          obj[h] = currentLine[index] ? currentLine[index].replace(/^"(.*)"$/, '$1') : "";
+        });
+
+        const chapters = [];
+        let chIndex = 1;
+        while (true) {
+          const titleKey = `chapter${chIndex}_title`;
+          const urlKey = `chapter${chIndex}_url`;
+
+          if (obj[titleKey] && obj[urlKey]) {
+            chapters.push({ title: obj[titleKey], tiktokUrl: obj[urlKey] });
+            chIndex++;
+          } else {
+            break;
+          }
+        }
+
+        const storyId = parseInt(obj.id) || i;
+        const sheetReaders = parseInt(obj.readers || obj.pembaca || "0", 10) || 0;
+        const totalReaders = sheetReaders + (localReads[storyId] || 0);
+        const coverUrl = obj.cover || obj.gambar || "https://via.placeholder.com/150?text=No+Cover";
+        const isNominated = (obj.nominasi || "").toLowerCase() === "ya" || (obj.nominasi || "").toLowerCase() === "yes";
+
+        storiesData.push({
+          id: storyId,
+          title: obj.title || obj.judul || "Tanpa Judul",
+          author: obj.author || obj.penulis || "Anonim",
+          genre: obj.genre || "Romance",
+          curatorMoods: obj.mood ? obj.mood.split(',').map(m => m.trim().toLowerCase()) : [],
+          cover: coverUrl,
+          synopsis: obj.synopsis || obj.sinopsis || "",
+          baseReaders: sheetReaders,
+          readers: totalReaders,
+          nominated: isNominated,
+          chapters: chapters
+        });
+      }
+    }
+
+    function renderDashboardStats() {
+      const nomBox = document.getElementById('monthly-nomination-box');
+      if (nomBox) {
+        const nominated = storiesData.filter(s => s.nominated);
+        if (nominated.length > 0) {
+          nomBox.innerHTML = nominated.map(s => `
+            <div style="margin-bottom: 6px; cursor: pointer;" onclick="openStoryDetail(${s.id})">
+              <strong>★ ${s.title}</strong> <span style="font-size:0.8rem;">(${s.genre} • 👁 ${s.readers})</span>
+            </div>
+          `).join('');
+        } else if (storiesData.length > 0) {
+          const topStory = [...storiesData].sort((a, b) => b.readers - a.readers)[0];
+          nomBox.innerHTML = `
+            <div style="cursor: pointer;" onclick="openStoryDetail(${topStory.id})">
+              <strong>★ ${topStory.title}</strong><br>
+              <span style="font-size:0.82rem;">Terpopuler (${topStory.readers} pembaca)</span>
+            </div>
+          `;
+        } else {
+          nomBox.innerText = "Belum ada nominasi bulan ini.";
+        }
+      }
+    }
+
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); p.classList.add('hidden'); });
+      const target = document.getElementById(pageId);
+      if (target) { target.classList.remove('hidden'); target.classList.add('active'); }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await fetchStoriesFromSheet();
+
+      if (localStorage.getItem('ruang_rehat_user')) {
+        const user = JSON.parse(localStorage.getItem('ruang_rehat_user'));
+        document.getElementById('user-greeting').innerText = user.name;
+        showPage('view-mood');
+      } else {
+        showPage('view-landing');
+      }
+
+      document.getElementById('btn-start').onclick = () => showPage('view-verify');
+
+      document.getElementById('form-verify').onsubmit = (e) => {
+        e.preventDefault();
+        const name = document.getElementById('input-name').value;
+        const email = document.getElementById('input-email').value;
+        localStorage.setItem('ruang_rehat_user', JSON.stringify({ name, email }));
+        document.getElementById('user-greeting').innerText = name;
+        renderDashboardStats();
+        showPage('view-mood');
+      };
+
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.onclick = () => {
+          renderMoodRecommendations(btn.getAttribute('data-mood'));
+          showPage('view-mood-rec');
+        };
+      });
+
+      document.getElementById('btn-skip-mood').onclick = () => showPage('view-dashboard');
+      document.getElementById('btn-to-dashboard').onclick = () => showPage('view-dashboard');
+      document.getElementById('btn-change-mood').onclick = () => showPage('view-mood');
+      document.getElementById('btn-refresh-data').onclick = async () => { await fetchStoriesFromSheet(); };
+
+      document.getElementById('btn-open-playlist').onclick = () => {
+        renderPlaylist();
+        showPage('view-playlist');
+      };
+
+      document.getElementById('btn-toggle-fav').onclick = () => {
+        if (currentActiveStoryId !== null) {
+          toggleFavorite(currentActiveStoryId);
+        }
+      };
+
+      document.querySelectorAll('.genre-card').forEach(card => {
+        card.onclick = () => {
+          renderGenreDetail(card.getAttribute('data-genre'));
+          showPage('view-genre-detail');
+        };
+      });
+
+      document.querySelectorAll('.btn-back').forEach(btn => {
+        btn.onclick = () => showPage(btn.getAttribute('data-target') || 'view-dashboard');
+      });
+    });
+
+    function renderMoodRecommendations(mood) {
+      const container = document.getElementById('mood-rec-list');
+      container.innerHTML = '';
+      const filtered = storiesData.filter(s => s.curatorMoods.includes(mood.toLowerCase()));
+      if (filtered.length === 0) {
+        container.innerHTML = `<p>Belum ada rekomendasi untuk mood ini. Coba genre lain di Beranda!</p>`;
+        return;
+      }
+      filtered.forEach(story => container.innerHTML += createStoryCard(story));
+      attachCardListeners();
+    }
+
+    function renderGenreDetail(genreName) {
+      document.getElementById('genre-title').innerText = `Genre: ${genreName}`;
+      const container = document.getElementById('genre-au-list');
+      container.innerHTML = '';
+      const filtered = storiesData.filter(s => s.genre.toLowerCase() === genreName.toLowerCase());
+      if (filtered.length === 0) {
+        container.innerHTML = `<p>Belum ada cerita dalam genre ini.</p>`;
+        return;
+      }
+      filtered.forEach(story => container.innerHTML += createStoryCard(story));
+      attachCardListeners();
+    }
+
+    function renderPlaylist() {
+      const container = document.getElementById('playlist-container');
+      container.innerHTML = '';
+      const favIds = getMyFavorites();
+      const filtered = storiesData.filter(s => favIds.includes(s.id));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p>Belum ada cerita yang kamu simpan ke playlist favorit. Yuk, cari dan tambahkan cerita favoritmu!</p>`;
+        return;
+      }
+      filtered.forEach(story => container.innerHTML += createStoryCard(story));
+      attachCardListeners();
+    }
+
+    function createStoryCard(story) {
+      return `
+        <div class="genre-card story-card" data-id="${story.id}">
+          <img src="${story.cover}" alt="${story.title}" onerror="this.src='https://via.placeholder.com/150?text=Cover'" style="width:100%; height:140px; object-fit:cover; border-radius:6px; margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <span class="badge" style="font-size:0.7rem; margin-bottom:0;">${story.genre}</span>
+            <span style="font-size:0.75rem; color:var(--text-muted);">👁 ${story.readers}</span>
+          </div>
+          <h4 style="font-size:0.95rem; margin-bottom:4px;">${story.title}</h4>
+          <p style="font-size:0.8rem; margin-bottom:0;">Oleh: ${story.author}</p>
+        </div>
+      `;
+    }
+
+    function openStoryDetail(sId) {
+      const story = storiesData.find(s => s.id === sId);
+      if (!story) return;
+
+      currentActiveStoryId = sId;
+      incrementStoryRead(sId);
+
+      document.getElementById('detail-cover').src = story.cover;
+      document.getElementById('detail-genre').innerText = story.genre;
+      document.getElementById('detail-readers-badge').innerText = `👁 ${story.readers} Pembaca`;
+      document.getElementById('detail-title').innerText = story.title;
+      document.getElementById('detail-author').innerText = `Oleh: ${story.author}`;
+      document.getElementById('detail-desc').innerText = story.synopsis;
+
+      const favs = getMyFavorites();
+      const favBtn = document.getElementById('btn-toggle-fav');
+      if (favs.includes(sId)) {
+        favBtn.classList.add('saved');
+        favBtn.innerText = "❤️ Tersimpan di Playlist Favorit";
+      } else {
+        favBtn.classList.remove('saved');
+        favBtn.innerText = "❤️ Tambahkan ke Playlist Favorit";
+      }
+
+      const chList = document.getElementById('chapter-list');
+      chList.innerHTML = '';
+      story.chapters.forEach(ch => {
+        chList.innerHTML += `
+          <div class="chapter-item" onclick="window.open('${ch.tiktokUrl}', '_blank')">
+            <span>${ch.title}</span>
+            <span style="font-size:0.8rem; color:var(--primary);">Buka TikTok &nearr;</span>
+          </div>
+        `;
+      });
+
+      document.getElementById('btn-back-from-au').onclick = () => showPage('view-dashboard');
+      showPage('view-au-detail');
+    }
+
+    function attachCardListeners() {
+      document.querySelectorAll('.story-card').forEach(card => {
+        card.onclick = () => {
+          const sId = parseInt(card.getAttribute('data-id'));
+          openStoryDetail(sId);
+        };
+      });
+    }
+  </script>
+</body>
+</html>
